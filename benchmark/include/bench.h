@@ -7,7 +7,7 @@
 #include <vector>
 #include <thread>
 
-#define USE_WARMAP
+// #define USE_WARMAP
 
 namespace
 {

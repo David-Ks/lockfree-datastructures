@@ -30,7 +30,7 @@ template<typename T>
 void consumer(T& queue, std::vector<uint64_t>& latencies)
 {
     pin_to_core(3);
-    typename T::value_type msg;
+    typename T::value_type msg = 0;
 
 #ifdef USE_WARMAP
     for(std::size_t i = 0; i < WARMUP_ITERS; ++i)
