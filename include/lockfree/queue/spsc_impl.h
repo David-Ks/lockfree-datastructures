@@ -2,6 +2,10 @@
 
 #include "spsc.h"
 
+#include <cassert>
+#include <utility> // std::forward
+#include <bit> // std::bit_ceil
+
 namespace lockfree
 {
 
@@ -18,10 +22,7 @@ spsc_queue<T, Allocator>::spsc_queue(std::size_t capacity, Allocator allocator)
     , mask_(capacity_ - 1)
     , allocator_(allocator)
 {
-    if(capacity < 1)
-    {
-        throw std::invalid_argument("capacity < 1");
-    }
+    assert(capacity_ > 1 && ((capacity_ & mask_) == 0));
 
     // todo: do we reely need capacity + 1? check in perf
     buffer_ = allocator_.allocate(capacity);
@@ -47,34 +48,32 @@ template<typename... Args>
 bool spsc_queue<T, Allocator>::emplace(Args&&... args) noexcept
 {
     static_assert(std::is_nothrow_constructible_v<T, Args&&...>, "T must be nothrow constructible");
-    const auto write_id = write_id_.load(std::memory_order_relaxed);
-    const auto next_write_id = write_id + 1;
+    const auto write_pos = write_id_.load(std::memory_order_relaxed);
+    const auto next_write_pos = write_pos + 1;
 
-    if(next_write_id == cached_read_id_)
+    if(next_write_pos == cached_read_id_)
     {
         cached_read_id_ = read_id_.load(std::memory_order_acquire);
-        if(next_write_id == cached_read_id_)
+        if(next_write_pos == cached_read_id_)
         {
             return false;
         }
     }
 
-    buffer_[write_id & mask_].construct(std::forward<Args>(args)...);
-    write_id_.store(next_write_id, std::memory_order_release);
+    buffer_[write_pos & mask_].construct(std::forward<Args>(args)...);
+    write_id_.store(next_write_pos, std::memory_order_release);
     return true;
 }
 
 template<typename T, typename Allocator>
 bool spsc_queue<T, Allocator>::push(const T& value) noexcept
 {
-    static_assert(std::is_nothrow_copy_constructible_v<T>, "T must be nothrow copy constructible");
     return emplace(value);
 }
 
 template<typename T, typename Allocator>
 bool spsc_queue<T, Allocator>::push(T&& value) noexcept
 {
-    static_assert(std::is_nothrow_copy_constructible_v<T>, "T must be nothrow copy constructible");
     return emplace(std::forward<T>(value));
 }
 
@@ -82,20 +81,20 @@ template<typename T, typename Allocator>
 bool spsc_queue<T, Allocator>::pop(T& value) noexcept
 {
     static_assert(std::is_nothrow_move_assignable_v<T>, "T must be nothrow move assignable");
-    const auto read_id = read_id_.load(std::memory_order_relaxed);
+    const auto read_pos = read_id_.load(std::memory_order_relaxed);
 
-    if(read_id == cached_write_id_)
+    if(read_pos == cached_write_id_)
     {
         cached_write_id_ = write_id_.load(std::memory_order_acquire);
-        if(read_id == cached_write_id_)
+        if(read_pos == cached_write_id_)
         {
             return false;
         }
     }
 
-    value = buffer_[read_id & mask_].move();
-    buffer_[read_id & mask_].destroy();
-    read_id_.store(read_id + 1, std::memory_order_release);
+    value = buffer_[read_pos & mask_].move();
+    buffer_[read_pos & mask_].destroy();
+    read_id_.store(read_pos + 1, std::memory_order_release);
     return true;
 }
 

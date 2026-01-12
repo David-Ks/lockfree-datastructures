@@ -7,9 +7,6 @@
 #include <cstddef>
 #include <atomic>
 #include <memory> // std::allocator
-#include <utility> // std::forward
-#include <new> // std::hardware_destructive_interference_size
-#include <bit> // std::bit_ceil
 
 namespace lockfree
 {
@@ -28,8 +25,8 @@ public:
 
     template<typename... Args>
     bool emplace(Args&&... args) noexcept;
-    bool push(const T& value) noexcept;
     bool push(T&& value) noexcept;
+    bool push(const T& value) noexcept;
     bool pop(T& value) noexcept;
 
 private:
@@ -37,7 +34,8 @@ private:
     alignas(config::CACHE_LINE_SIZE) std::size_t cached_read_id_;
     alignas(config::CACHE_LINE_SIZE) std::atomic<std::size_t> write_id_;
     alignas(config::CACHE_LINE_SIZE) std::size_t cached_write_id_;
-    detail::slot<T> *buffer_;
+
+    detail::slot<T>* buffer_;
     std::size_t capacity_;
     std::size_t mask_;
 

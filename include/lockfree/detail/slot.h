@@ -1,24 +1,13 @@
 #pragma once
 
 #include "include/lockfree/config.h"
-
-#include <type_traits>
-#include <utility> // std::forward
+#include "slot_base.h"
 
 namespace lockfree
 {
 
 namespace detail
 {
-
-template<bool IsAligned>
-class slot_base;
-
-template<>
-class slot_base<false> {};
-
-template<>
-class alignas(config::CACHE_LINE_SIZE) slot_base<true> {};
 
 // Use this to manage lifetime, with vector we can't
 template<typename T, bool IsAligned>

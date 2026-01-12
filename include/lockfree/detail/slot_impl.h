@@ -2,6 +2,9 @@
 
 #include "slot.h"
 
+#include <type_traits>
+#include <utility> // std::forward
+
 namespace lockfree
 {
 
@@ -13,9 +16,9 @@ slot_impl<T, IsAligned>::slot_impl() noexcept
 {
     if constexpr (IsAligned)
     {
-        static_assert(alignof(slot<T>) == config::CACHE_LINE_SIZE, 
+        static_assert(alignof(slot_impl<T, IsAligned>) == config::CACHE_LINE_SIZE, 
                       "Alignment of slot<T> must be equal to cache line size to prevent false sharing");
-        static_assert(sizeof(slot<T>) % config::CACHE_LINE_SIZE == 0,
+        static_assert(sizeof(slot_impl<T, IsAligned>) % config::CACHE_LINE_SIZE == 0,
                       "Size of slot<T> must be a multiple of cache line size to prevent false sharing between adjacent slots");
     }
 }
