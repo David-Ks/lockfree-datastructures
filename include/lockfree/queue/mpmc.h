@@ -1,6 +1,8 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
-#include "include/lockfree/detail/sequenced_slot.h"
+#include <lockfree/detail/sequenced_slot.h>
 
 #include <memory> // std::allocator
 
@@ -10,6 +12,8 @@ namespace lockfree
 namespace queue
 {
 
+// Bounded multi-producer multi-consumer lock-free queue
+// The implementation is based on Vyukov's bounded MPMC queue algorithm
 template<typename T, typename Allocator = std::allocator<detail::sequenced_slot<T>>>
 class mpmc_queue
 {
@@ -18,6 +22,9 @@ public:
 
     mpmc_queue(std::size_t capacity_, Allocator allocator = Allocator());
     ~mpmc_queue();
+
+    mpmc_queue(const mpmc_queue&) = delete;
+    mpmc_queue &operator=(const mpmc_queue&) = delete;
 
     template<typename... Args>
     bool emplace(Args&&... args) noexcept;

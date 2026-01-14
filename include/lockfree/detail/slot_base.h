@@ -1,6 +1,8 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
-#include "include/lockfree/config.h"
+#include <lockfree/config.h>
 
 namespace lockfree
 {

@@ -1,3 +1,5 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
 #include "spsc.h"
@@ -22,11 +24,10 @@ spsc_queue<T, Allocator>::spsc_queue(std::size_t capacity, Allocator allocator)
     , mask_(capacity_ - 1)
     , allocator_(allocator)
 {
+    // Due to the algorithm used, buffer_size must be a power of two.
     assert(capacity_ > 1 && ((capacity_ & mask_) == 0));
 
-    // todo: do we reely need capacity + 1? check in perf
     buffer_ = allocator_.allocate(capacity);
-
     for(int i = 0; i < capacity; ++i)
     {
         new (&buffer_[i]) detail::slot<T>();

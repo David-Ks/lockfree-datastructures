@@ -1,6 +1,8 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
-#include "include/lockfree/config.h"
+#include <lockfree/config.h>
 #include "slot_base.h"
 
 namespace lockfree
@@ -9,7 +11,8 @@ namespace lockfree
 namespace detail
 {
 
-// Use this to manage lifetime, with vector we can't
+// Slot is used to manage the lifetime of elements
+// Align to avoid false sharing between adjacent slots
 template<typename T, bool IsAligned>
 class slot_impl : public slot_base<IsAligned>
 {

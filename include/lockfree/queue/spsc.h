@@ -1,7 +1,9 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
-#include "include/lockfree/detail/slot.h"
-#include "include/lockfree/config.h"
+#include <lockfree/detail/slot.h>
+#include <lockfree/config.h>
 
 #include <type_traits>
 #include <cstddef>
@@ -14,6 +16,7 @@ namespace lockfree
 namespace queue
 {
 
+// Bounded single-producer single-consumer wait-free queue
 template<typename T, typename Allocator = std::allocator<detail::slot<T>>>
 class spsc_queue
 {
@@ -22,6 +25,9 @@ public:
 
     spsc_queue(std::size_t size, Allocator allocator = Allocator());
     ~spsc_queue();
+
+    spsc_queue(const spsc_queue&) = delete;
+    spsc_queue &operator=(const spsc_queue&) = delete;
 
     template<typename... Args>
     bool emplace(Args&&... args) noexcept;

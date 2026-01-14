@@ -1,6 +1,8 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
-#include "include/lockfree/config.h"
+#include <lockfree/config.h>
 #include "slot.h"
 
 #include <atomic>
@@ -11,7 +13,6 @@ namespace lockfree
 namespace detail
 {
 
-// Use this to manage lifetime, with vector we can't
 template<typename T>
 class sequenced_slot : public slot_impl<T, true>
 {

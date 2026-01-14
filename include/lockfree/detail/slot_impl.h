@@ -1,3 +1,5 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
 #include "slot.h"

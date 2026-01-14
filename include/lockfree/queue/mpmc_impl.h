@@ -1,3 +1,5 @@
+// Copyright (c) 2026, David Kostandyan. All rights reserved.
+
 #pragma once
 
 #include "mpmc.h"
@@ -18,9 +20,9 @@ mpmc_queue<T, Allocator>::mpmc_queue(std::size_t capacity, Allocator allocator)
     , mask_(capacity_ - 1)
     , allocator_(allocator)
 {
+    // Due to the algorithm used, buffer_size must be a power of two.
     assert(capacity_ > 1 && ((capacity_ & mask_) == 0));
 
-    // todo: do i need capacity + 1?
     buffer_ = allocator_.allocate(capacity_);
 
     for(int i = 0; i < capacity_; ++i)
